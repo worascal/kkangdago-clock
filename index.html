@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>깡다고 시계 | 초등 시계 게임</title>
+<meta name="description" content="초등 저학년 시계 읽기 게임. 정각부터 1분 단위 아날로그 시계 읽기, 시간 계산, 달력과 요일까지 7단계로 시간제한과 10연속 정답 도전을 해보세요." />
+<link rel="canonical" href="https://clock.kkangdago.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="깡다고 시계 | 초등 시계 게임" />
+<meta property="og:description" content="초등 저학년 시계 읽기 게임. 정각부터 1분 단위 아날로그 시계 읽기, 시간 계산, 달력과 요일까지 7단계로 시간제한과 10연속 정답 도전을 해보세요." />
+<meta property="og:url" content="https://clock.kkangdago.com/" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#fdf6e9; --paper:#fffdf7; --ink:#22304a; --sub:#5b6a84; --line:#e8dcc4;
+    --navy:#1d3a6e; --coral:#ff6b5e; --yellow:#ffc93c; --mint:#2ec4a6; --blue:#3a86ff;
+    --good:#1a9e6b; --bad:#e5484d; --shadow:0 6px 0 rgba(34,48,74,.12);
+    --grid:rgba(58,134,255,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141b2c; --paper:#1d2740; --ink:#eef2fb; --sub:#a9b6cf; --line:#31405f;
+      --navy:#9db9ea; --shadow:0 6px 0 rgba(0,0,0,.35); --grid:rgba(140,175,255,.06);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      var(--bg);
+    background-size:28px 28px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:2.75rem}
+  .wrap{max-width:920px; margin:0 auto; padding:20px 16px 56px}
+
+  /* ---------- intro ---------- */
+  .intro{padding:10px 2px 4px}
+  .intro h1{
+    font-family:"Jua",sans-serif; font-weight:400; letter-spacing:.01em;
+    font-size:clamp(30px,6vw,44px); line-height:1.18; margin:0 0 10px;
+  }
+  .intro h1 .hl{color:var(--coral)}
+  .intro p{margin:0 0 16px; color:var(--sub); font-size:16px; line-height:1.6; max-width:640px}
+  .rules{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:26px}
+  .rule{
+    display:inline-flex; align-items:center; gap:7px; background:var(--paper);
+    border:2px solid var(--line); border-radius:999px; padding:7px 14px;
+    font-size:14px; font-weight:700;
+  }
+  .rule .dot{width:9px;height:9px;border-radius:50%;background:var(--yellow);flex:none}
+  .rule:nth-child(2) .dot{background:var(--mint)}
+  .rule:nth-child(3) .dot{background:var(--coral)}
+
+  /* ---------- level select ---------- */
+  .grade{margin-bottom:22px}
+  .grade-head{display:flex; align-items:baseline; gap:10px; margin:0 2px 10px}
+  .grade-head h2{font-family:"Jua",sans-serif; font-weight:400; font-size:24px; margin:0}
+  .grade-head span{color:var(--sub); font-size:13.5px; font-weight:600}
+  .sem-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .sem-card{
+    text-align:left; background:var(--paper); border:2.5px solid var(--ink);
+    border-radius:20px; padding:16px 16px 14px; box-shadow:var(--shadow);
+    color:var(--ink); display:flex; flex-direction:column; gap:8px; width:100%;
+    transition:transform .12s ease;
+  }
+  .sem-card:hover{transform:translateY(-2px)}
+  .sem-card:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(34,48,74,.15)}
+  .sem-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .sem-badge{
+    font-family:"Jua",sans-serif; font-size:21px; color:#fff; border-radius:12px;
+    padding:3px 13px 1px; background:var(--c,#3a86ff);
+  }
+  .sem-go{font-size:13px; font-weight:800; color:var(--c,#3a86ff); white-space:nowrap}
+  .sem-topics{font-size:15.5px; font-weight:700; line-height:1.45}
+  .sem-ex{font-size:13.5px; color:var(--sub); font-weight:600}
+  .sem-ex b{color:var(--ink)}
+
+  /* ---------- game ---------- */
+  #game{display:none}
+  #game.on{display:block}
+  .game-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+  .back-btn{
+    background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    padding:6px 16px; font-size:14.5px; font-weight:800; color:var(--ink);
+  }
+  .level-title{font-family:"Jua",sans-serif; font-size:25px; margin-right:auto}
+  .level-title small{font-family:inherit; font-size:14px; color:var(--sub); margin-left:8px}
+  .timer-seg{display:flex; background:var(--paper); border:2px solid var(--line); border-radius:999px; padding:3px; gap:2px}
+  .timer-seg button{
+    border:0; background:transparent; border-radius:999px; padding:4px 12px;
+    font-size:13.5px; font-weight:800; color:var(--sub); min-height:36px;
+  }
+  .timer-seg button.sel{background:var(--navy); color:#fff}
+  @media (prefers-color-scheme: dark){ .timer-seg button.sel{color:#141b2c} }
+  .sound-btn{
+    background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    width:44px; height:44px; font-size:18px; display:grid; place-items:center; padding:0;
+  }
+
+  .stats{display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:10px; margin-bottom:12px}
+  .stat{background:var(--paper); border:2px solid var(--line); border-radius:16px; padding:10px 12px; text-align:center}
+  .stat .k{font-size:12px; font-weight:800; color:var(--sub); letter-spacing:.04em}
+  .stat .v{font-family:"Jua",sans-serif; font-size:26px; line-height:1.25; font-variant-numeric:tabular-nums}
+  .streak-dots{display:flex; justify-content:center; gap:4px; margin-top:7px; flex-wrap:wrap}
+  .streak-dots i{width:13px;height:13px;border-radius:50%;background:var(--line);display:block}
+  .streak-dots i.fill{background:var(--yellow); box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+
+  .timerbar{height:14px; background:var(--paper); border:2px solid var(--line); border-radius:999px; overflow:hidden; margin-bottom:14px; position:relative}
+  .timerbar .fill{height:100%; width:100%; background:var(--mint); border-radius:999px; transition:width .1s linear}
+  .timerbar.low .fill{background:var(--bad)}
+  .timerbar.off{opacity:.35}
+  .timer-sec{text-align:right; font-size:13px; font-weight:800; color:var(--sub); margin:-8px 2px 10px; font-variant-numeric:tabular-nums}
+  .timer-sec.low{color:var(--bad)}
+
+  .q-card{
+    background:var(--paper); border:2.5px solid var(--ink); border-radius:24px;
+    box-shadow:var(--shadow); padding:26px 20px 22px; text-align:center; margin-bottom:14px;
+    position:relative; overflow:hidden;
+  }
+  .q-label{
+    display:inline-block; font-size:13px; font-weight:800; color:#fff;
+    background:var(--c,#3a86ff); border-radius:999px; padding:4px 14px; margin-bottom:14px;
+  }
+  .q-text{
+    font-family:"Jua",sans-serif; font-size:clamp(30px,7.5vw,46px); line-height:1.3;
+    letter-spacing:.01em; word-break:keep-all; overflow-wrap:break-word;
+  }
+  .q-text.long{font-size:clamp(24px,5.5vw,34px)}
+  .q-sub{color:var(--sub); font-size:16px; font-weight:700; margin-top:8px; line-height:1.55; word-break:keep-all}
+  .speak-btn{
+    margin-top:14px; background:var(--paper); border:2px solid var(--line); border-radius:999px;
+    padding:6px 16px; font-size:14px; font-weight:800; color:var(--ink);
+  }
+  .q-card.shake{animation:shake .4s ease}
+  .q-card.pop{animation:pop .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion: reduce){
+    .q-card.shake,.q-card.pop{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- choices ---------- */
+  .choices{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+  .choices.long{grid-template-columns:1fr}
+  .choice{
+    display:flex; align-items:center; gap:11px; text-align:left;
+    background:var(--paper); border:2.5px solid var(--ink); border-radius:18px;
+    padding:14px 16px; color:var(--ink); box-shadow:0 4px 0 rgba(34,48,74,.12);
+    font-family:"Jua",sans-serif; font-size:clamp(19px,4.5vw,23px); line-height:1.3;
+    word-break:keep-all; overflow-wrap:break-word; transition:transform .1s ease;
+  }
+  .choice:hover:not(:disabled){transform:translateY(-2px)}
+  .choice:active:not(:disabled){transform:translateY(2px); box-shadow:none}
+  .choice .no{
+    flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+    background:var(--line); color:var(--ink); font-size:16px;
+  }
+  .choice.right{border-color:var(--good); background:rgba(26,158,107,.14)}
+  .choice.right .no{background:var(--good); color:#fff}
+  .choice.wrong{border-color:var(--bad); background:rgba(229,72,77,.1)}
+  .choice.wrong .no{background:var(--bad); color:#fff}
+  .choice:disabled{cursor:default}
+  .choice.dim{opacity:.45}
+
+  .feedback{min-height:64px; text-align:center; padding:2px 6px}
+  .feedback .msg{font-family:"Jua",sans-serif; font-size:26px; line-height:1.3}
+  .feedback .msg.good{color:var(--good)}
+  .feedback .msg.bad{color:var(--bad)}
+  .feedback .detail{color:var(--sub); font-size:15px; font-weight:600; margin-top:5px; line-height:1.6}
+  .feedback .detail b{color:var(--ink)}
+  .next-btn{
+    margin-top:12px; border:0; border-radius:16px; padding:12px 34px;
+    background:var(--navy); color:#fff; font-family:"Jua",sans-serif; font-size:20px;
+  }
+  @media (prefers-color-scheme: dark){ .next-btn{color:#141b2c} }
+  .hint-btn{
+    background:none; border:0; color:var(--sub); font-size:14px; font-weight:800;
+    text-decoration:underline; text-underline-offset:3px; padding:8px 12px;
+  }
+  .hint-text{color:var(--sub); font-size:14.5px; font-weight:600; line-height:1.6; max-width:520px; margin:2px auto 0}
+
+  /* ---------- celebration ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,27,44,.55); display:none;
+    place-items:center; z-index:50; padding:20px;
+  }
+  .overlay.on{display:grid}
+  .celebrate{
+    background:var(--paper); border:3px solid var(--ink); border-radius:28px;
+    padding:34px 28px 28px; text-align:center; max-width:400px; width:100%;
+    box-shadow:0 10px 0 rgba(0,0,0,.2); position:relative; z-index:2;
+  }
+  .celebrate .trophy{font-size:60px; line-height:1}
+  .celebrate h2{font-family:"Jua",sans-serif; font-weight:400; font-size:34px; margin:12px 0 8px}
+  .celebrate p{color:var(--sub); font-weight:600; line-height:1.65; margin:0 0 20px}
+  .celebrate .row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  .celebrate button{border-radius:16px; padding:12px 22px; font-family:"Jua",sans-serif; font-size:19px; border:0}
+  .celebrate .again{background:var(--coral); color:#fff; box-shadow:0 4px 0 #c94a40}
+  .celebrate .change{background:var(--paper); color:var(--ink); border:2.5px solid var(--ink)}
+  .confetti{position:fixed; top:-14px; width:10px; height:16px; z-index:51; pointer-events:none; border-radius:2px}
+  @keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+
+  /* ---------- guide ---------- */
+  .guide{margin-top:44px}
+  .guide h2{font-family:"Jua",sans-serif; font-weight:400; font-size:28px; margin:0 0 6px}
+  .guide .lead{color:var(--sub); line-height:1.65; margin:0 0 18px; font-size:15.5px}
+  .guide-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .guide-card{background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 18px}
+  .guide-card h3{margin:0 0 6px; font-size:16.5px}
+  .guide-card h3 .tag{
+    font-family:"Jua",sans-serif; font-weight:400; color:#fff; border-radius:9px;
+    padding:2px 10px 0; margin-right:8px; font-size:15px; background:var(--c,#3a86ff);
+  }
+  .guide-card p{margin:0; color:var(--sub); font-size:14.5px; line-height:1.65}
+  .tips{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px}
+  .tip{background:var(--paper); border:2px solid var(--line); border-radius:18px; padding:16px 18px}
+  .tip h3{margin:0 0 6px; font-size:16px}
+  .tip p{margin:0; color:var(--sub); font-size:14.5px; line-height:1.65}
+  footer{margin-top:40px; text-align:center; color:var(--sub); font-size:13.5px; line-height:1.7}
+  footer a{color:inherit}
+
+  @media (max-width:640px){
+    .sem-grid{gap:9px}
+    .sem-card{padding:13px 12px 11px; border-radius:17px}
+    .sem-topics{font-size:14px}
+    .sem-ex{font-size:12.5px}
+    .guide-grid,.tips{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1.3fr 1fr; gap:8px}
+    .stat .v{font-size:22px}
+    .level-title{width:100%; order:-1}
+  }
+
+  .q-text.long{font-size:clamp(22px,5vw,32px)}
+  .choices.long{grid-template-columns:1fr}
+  footer a{color:inherit}
+  .clock-wrap{display:flex;justify-content:center;margin:6px 0 4px}
+  .clock-wrap svg{width:min(260px,72vw);height:auto}
+  .type-target{font-family:"Jua",sans-serif;font-size:clamp(24px,5.5vw,36px);line-height:1.55;word-break:keep-all;text-align:left;min-height:84px}
+  .type-target .ch{color:var(--sub);border-radius:4px}
+  .type-target .ch.ok{color:var(--good)}
+  .type-target .ch.bad{color:#fff;background:var(--bad)}
+  .type-target .ch.cur{box-shadow:inset 0 -4px 0 var(--yellow)}
+  .type-input{width:100%;height:64px;font-size:22px;font-family:inherit;font-weight:700;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:0 18px;outline:none;margin-bottom:12px}
+  .type-input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(58,134,255,.2)}
+  .stats.four{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:640px){.stats.four{grid-template-columns:1fr 1fr}.type-input{font-size:18px;height:58px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="home">
+    <div class="intro">
+      <h1>초등 시계, <span class="hl">단계별로</span><br />한 단계씩 도전해요</h1>
+      <p>정각 읽기부터 1분 단위, 시간 계산과 달력·요일 문제까지 7단계로 나눴어요. 아날로그 시계를 직접 보고 읽는 연습을 4지선다로 재미있게 해보세요.</p>
+      <div class="rules"><span class="rule"><span class="dot"></span>한 문제 30초</span><span class="rule"><span class="dot"></span>10문제 연속 맞히면 성공</span><span class="rule"><span class="dot"></span>틀리면 정답과 해설 확인</span></div>
+    </div>
+    <div id="levels"></div>
+    <section class="guide">
+      <h2>단계별로 뭘 배우나요?</h2>
+      <p class="lead">시계 읽기는 짧은바늘(시)과 긴바늘(분)을 구분하는 것에서 시작해요. 정각과 30분을 먼저 익히고, 5분 단위, 1분 단위로 좁혀 가면 어렵지 않아요. 그다음 시간 계산과 요일 문제로 넓혀 갑니다.</p>
+      <div class="guide-grid" id="guideGrid"></div>
+      <div class="tips"><div class="tip"><h3>긴바늘 숫자 × 5</h3><p>긴바늘이 가리키는 숫자에 5를 곱하면 분이 돼요. 4를 가리키면 20분, 9를 가리키면 45분이에요.</p></div><div class="tip"><h3>짧은바늘은 지나온 숫자</h3><p>짧은바늘이 두 숫자 사이에 있으면, 이미 지나온 쪽 숫자가 몇 시인지 알려줘요. 4와 5 사이면 4시예요.</p></div><div class="tip"><h3>생활 속에서 확인하기</h3><p>밥 먹는 시간, 학교 가는 시간에 벽시계를 보고 소리 내어 읽어보세요. 하루에 몇 번만 해도 금방 익숙해져요.</p></div></div>
+    </section>
+    <footer>깡다고 시계 · 초등 시계 게임 · 정각부터 달력·요일까지 7단계<br /><a href="https://www.kkangdago.com/">깡다고 포탈</a> · <a href="privacy.html">개인정보처리방침</a></footer>
+  </section>
+  <section id="game" aria-label="깡다고 시계 게임">
+    <div class="game-top">
+      <button class="back-btn" id="backBtn" type="button">← 단계 바꾸기</button>
+      <div class="level-title" id="levelTitle"></div>
+      <div class="timer-seg" role="group" aria-label="시간제한 선택"><button type="button" data-sec="15">15초</button><button type="button" data-sec="30" class="sel">30초</button><button type="button" data-sec="45">45초</button><button type="button" data-sec="0">끄기</button></div>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기 끄기">🔊</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">점수</div><div class="v" id="scoreV">0</div></div>
+      <div class="stat"><div class="k">연속 정답 <span id="streakV">0</span> / 10</div><div class="streak-dots" id="streakDots"></div></div>
+      <div class="stat"><div class="k">맞힌 문제</div><div class="v" id="correctV">0</div></div>
+    </div>
+    <div class="timerbar" id="timerBar"><div class="fill" id="timerFill"></div></div>
+    <div class="timer-sec" id="timerSec">30초</div>
+    <div class="q-card" id="qCard">
+      <span class="q-label" id="qLabel">문제</span>
+      <div id="qExtra"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-sub" id="qSub"></div>
+    </div>
+    <div class="choices" id="choices" role="group" aria-label="선택지"></div>
+    <div class="feedback" aria-live="polite">
+      <div class="msg" id="fbMsg"></div>
+      <div class="detail" id="fbDetail"></div>
+      <div id="fbAction"></div>
+      <div id="hintArea">
+        <button class="hint-btn" id="hintBtn" type="button">힌트 보기</button>
+        <div class="hint-text" id="hintText"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+  <div class="celebrate">
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <h2 id="celebTitle">10연속 성공!</h2>
+    <p id="celebText"></p>
+    <div class="row">
+      <button class="again" id="againBtn" type="button">계속 도전하기</button>
+      <button class="change" id="changeBtn" type="button">단계 바꾸기</button>
+    </div>
+  </div>
+</div>
+<script>
+
+function clockSVG(h,m){
+  var cx=110,cy=110,r=100,s='';
+  s+='<div class="clock-wrap"><svg viewBox="0 0 220 220" role="img" aria-label="아날로그 시계">';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="var(--paper)" stroke="var(--ink)" stroke-width="5"/>';
+  for(var i=0;i<60;i++){
+    var a=i*6*Math.PI/180,big=i%5===0,r1=big?r-14:r-8;
+    s+='<line x1="'+(cx+Math.sin(a)*r1).toFixed(1)+'" y1="'+(cy-Math.cos(a)*r1).toFixed(1)+'" x2="'+(cx+Math.sin(a)*(r-4)).toFixed(1)+'" y2="'+(cy-Math.cos(a)*(r-4)).toFixed(1)+'" stroke="var(--sub)" stroke-width="'+(big?3:1.5)+'"/>';
+  }
+  for(var n=1;n<=12;n++){
+    var a2=n*30*Math.PI/180;
+    s+='<text x="'+(cx+Math.sin(a2)*(r-30)).toFixed(1)+'" y="'+(cy-Math.cos(a2)*(r-30)+7).toFixed(1)+'" text-anchor="middle" font-size="21" font-weight="800" fill="var(--ink)" font-family="Jua,sans-serif">'+n+'</text>';
+  }
+  var ha=((h%12)+m/60)*30*Math.PI/180, ma=m*6*Math.PI/180;
+  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.sin(ha)*52).toFixed(1)+'" y2="'+(cy-Math.cos(ha)*52).toFixed(1)+'" stroke="var(--coral)" stroke-width="9" stroke-linecap="round"/>';
+  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.sin(ma)*78).toFixed(1)+'" y2="'+(cy-Math.cos(ma)*78).toFixed(1)+'" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="var(--ink)"/></svg></div>';
+  return s;
+}
+function tstr(h,m){return h+"시"+(m===0?"":(" "+m+"분"));}
+function wrongTimes(h,m,step){
+  var set={},out=[],guard=0;
+  set[tstr(h,m)]=1;
+  while(out.length<3&&guard++<200){
+    var dh=pick([-2,-1,1,2,0,0]), dm=pick([-2,-1,1,2,3,-3])*step;
+    var total=((h*60+m+dh*60+dm)%720+720)%720;
+    var hh=Math.floor(total/60); if(hh===0)hh=12;
+    var mm=total%60, s=tstr(hh,mm);
+    if(!set[s]){set[s]=1;out.push(s);}
+  }
+  return out;
+}
+function clockQ(label,h,m,step,hint){
+  return {label:label,text:"시계가 가리키는 시각은?",sub:"짧은바늘은 시, 긴바늘은 분이에요.",extra:clockSVG(h,m),
+    correct:tstr(h,m),wrong:wrongTimes(h,m,step),hint:hint,
+    explain:"짧은바늘이 "+h+"을(를), 긴바늘이 "+m+"분을 가리켜서 "+tstr(h,m)+"이에요."};
+}
+var DAYS=["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
+function wrongDays(d){var o=[];while(o.length<3){var x=pick(DAYS);if(x!==d&&o.indexOf(x)<0)o.push(x);}return o;}
+function addMin(h,m,delta){var t=((h*60+m+delta)%720+720)%720;var hh=Math.floor(t/60);if(hh===0)hh=12;return [hh,t%60];}
+var LEVELS=[
+ {id:"c1",group:"시계 읽기 기초",badge:"1단계 · 정각",color:"#ff6b5e",topics:"정각 읽기 (긴바늘이 12)",example:"3시",
+  guide:"시계 읽기의 첫걸음이에요. 긴바늘이 12를 가리키면 '정각'이고, 짧은바늘이 가리키는 숫자가 곧 몇 시인지 알려줘요. 집 벽시계로 정각마다 확인해 보면 금방 익혀져요.",
+  gen:function(){var h=ri(1,12);return clockQ("정각 읽기",h,0,60,"긴바늘이 12에 있으면 정각이에요. 짧은바늘 숫자를 보세요.");}},
+ {id:"c2",group:"시계 읽기 기초",badge:"2단계 · 30분",color:"#ff8a3d",topics:"몇 시 30분 읽기",example:"4시 30분",
+  guide:"긴바늘이 6을 가리키면 30분이에요. 짧은바늘은 두 숫자 사이에 있게 되는데, 지나온 쪽 숫자가 몇 시인지 알려줘요. 이 단계에서 그 감각을 익혀요.",
+  gen:function(){var h=ri(1,12),m=pick([0,30]);return clockQ("30분 읽기",h,m,30,"긴바늘이 6이면 30분, 12이면 정각이에요.");}},
+ {id:"c3",group:"시계 읽기 기초",badge:"3단계 · 5분 단위",color:"#f5a623",topics:"5분 단위로 읽기",example:"7시 25분",
+  guide:"긴바늘이 가리키는 숫자에 5를 곱하면 분이 돼요. 1은 5분, 2는 10분, 3은 15분처럼요. 구구단 5단이 여기서 쓰여요.",
+  gen:function(){var h=ri(1,12),m=ri(0,11)*5;return clockQ("5분 단위 읽기",h,m,5,"긴바늘이 가리키는 숫자에 5를 곱해보세요.");}},
+ {id:"c4",group:"시계 읽기 심화",badge:"4단계 · 1분 단위",color:"#2ec4a6",topics:"1분 단위까지 정확히 읽기",example:"9시 47분",
+  guide:"작은 눈금 하나가 1분이에요. 큰 숫자 사이에는 작은 눈금이 4개 있어서, 5분 단위에서 몇 칸 더 갔는지 세면 1분 단위까지 읽을 수 있어요.",
+  gen:function(){var h=ri(1,12),m=ri(0,59);return clockQ("1분 단위 읽기",h,m,1,"가까운 5분 단위 숫자에서 작은 눈금을 세어보세요.");}},
+ {id:"c5",group:"시간 계산",badge:"5단계 · 시간 계산",color:"#3a86ff",topics:"몇 분 뒤·전, 걸린 시간",example:"2시 40분에서 30분 뒤는?",
+  guide:"'몇 분 뒤'를 구할 때는 분끼리 먼저 더하고, 60분이 넘으면 1시간으로 바꿔요. 걸린 시간은 끝난 시각에서 시작한 시각을 빼서 구해요.",
+  gen:function(){
+    var kind=ri(1,4),h=ri(1,11),m=pick([0,10,15,20,25,30,35,40,45,50]),d=pick([10,15,20,25,30,40,45,50]);
+    if(kind===1){var r=addMin(h,m,d);return{label:"몇 분 뒤",text:tstr(h,m)+"에서 "+d+"분 뒤는 몇 시 몇 분인가요?",sub:"",correct:tstr(r[0],r[1]),wrong:wrongTimes(r[0],r[1],5),hint:"분끼리 더해보고 60이 넘으면 1시간으로 바꿔보세요.",explain:tstr(h,m)+"에 "+d+"분을 더하면 "+tstr(r[0],r[1])+"이에요."};}
+    if(kind===2){var r2=addMin(h,m,-d);return{label:"몇 분 전",text:tstr(h,m)+"에서 "+d+"분 전은 몇 시 몇 분인가요?",sub:"",correct:tstr(r2[0],r2[1]),wrong:wrongTimes(r2[0],r2[1],5),hint:"분이 모자라면 1시간을 60분으로 바꿔서 빼보세요.",explain:tstr(h,m)+"에서 "+d+"분을 빼면 "+tstr(r2[0],r2[1])+"이에요."};}
+    if(kind===3){var dur=pick([20,30,40,45,50,60,75,90]);var e=addMin(h,m,dur);return{label:"걸린 시간",text:tstr(h,m)+"에 시작해서 "+tstr(e[0],e[1])+"에 끝났어요. 걸린 시간은?",sub:"",correct:dur>=60?(Math.floor(dur/60)+"시간"+(dur%60?(" "+(dur%60)+"분"):"")):(dur+"분"),wrong:shuffle([dur+10,dur-10<5?dur+20:dur-10,dur+30]).map(function(x){return x>=60?(Math.floor(x/60)+"시간"+(x%60?(" "+(x%60)+"분"):"")):(x+"분");}),hint:"끝난 시각에서 시작한 시각을 빼보세요.",explain:tstr(h,m)+"부터 "+tstr(e[0],e[1])+"까지는 "+(dur>=60?(Math.floor(dur/60)+"시간"+(dur%60?(" "+(dur%60)+"분"):"")):(dur+"분"))+"이에요."};}
+    var hh=ri(1,9),add=ri(1,3);return{label:"몇 시간 뒤",text:"오전 "+hh+"시에서 "+add+"시간 뒤는 오전 몇 시인가요?",sub:"",correct:"오전 "+(hh+add)+"시",wrong:["오전 "+(hh+add+1)+"시","오전 "+Math.max(1,hh+add-1)+"시","오후 "+(hh+add)+"시"],hint:"시에 "+add+"을(를) 더해보세요.",explain:"오전 "+hh+"시에 "+add+"시간을 더하면 오전 "+(hh+add)+"시예요."};
+  }},
+ {id:"c6",group:"달력과 요일",badge:"6단계 · 달력·요일",color:"#7b5ea7",topics:"요일 구하기 · 달의 날수",example:"수요일에서 3일 뒤는?",
+  guide:"요일은 7일마다 반복돼요. 그래서 7일 뒤, 14일 뒤는 같은 요일이에요. 며칠 뒤 요일을 구할 때는 7로 나눈 나머지만큼만 앞으로 가면 돼요.",
+  gen:function(){
+    var kind=ri(1,4);
+    if(kind===1){var base=ri(0,6),d=pick([1,2,3,4,5,6,8,9,10,13,15,20]);var ans=DAYS[(base+d)%7];
+      return{label:"며칠 뒤 요일",text:"오늘이 "+DAYS[base]+"이면, "+d+"일 뒤는 무슨 요일인가요?",sub:"",correct:ans,wrong:wrongDays(ans),hint:"7일 뒤는 같은 요일이에요. "+d+"을(를) 7로 나눈 나머지만큼 가보세요.",explain:DAYS[base]+"에서 "+d+"일 뒤는 "+ans+"이에요."};}
+    if(kind===2){var base2=ri(0,6),d2=pick([1,2,3,5,6,9,12]);var ans2=DAYS[((base2-d2)%7+7)%7];
+      return{label:"며칠 전 요일",text:"오늘이 "+DAYS[base2]+"이면, "+d2+"일 전은 무슨 요일인가요?",sub:"",correct:ans2,wrong:wrongDays(ans2),hint:"요일을 거꾸로 세어보세요. 7일 전은 같은 요일이에요.",explain:DAYS[base2]+"에서 "+d2+"일 전은 "+ans2+"이에요."};}
+    if(kind===3){var month=ri(1,12);var days=[31,28,31,30,31,30,31,31,30,31,30,31][month-1];
+      var opts=shuffle([28,30,31,29].filter(function(x){return x!==days;})).slice(0,3).map(function(x){return x+"일";});
+      return{label:"달의 날수",text:month+"월은 모두 며칠까지 있나요?",sub:"윤년이 아닌 해 기준이에요.",correct:days+"일",wrong:opts,hint:"주먹 쥔 손의 마디로 세는 방법을 떠올려보세요. 2월은 특별해요.",explain:month+"월은 "+days+"일까지 있어요."};}
+    var startDay=ri(1,20),plus=pick([7,14,21]);var base3=ri(0,6);
+    return{label:"날짜와 요일",text:"어떤 달 "+startDay+"일이 "+DAYS[base3]+"이면, 같은 달 "+(startDay+plus)+"일은 무슨 요일인가요?",sub:"",correct:DAYS[base3],wrong:wrongDays(DAYS[base3]),hint:plus+"일은 "+(plus/7)+"주일이에요. 일주일 뒤는 같은 요일이죠.",explain:plus+"일은 정확히 "+(plus/7)+"주일이라 같은 "+DAYS[base3]+"이에요."};
+  }},
+ {id:"c7",group:"달력과 요일",badge:"7단계 · 심화",color:"#e5488c",topics:"오전·오후와 24시간 · 시계 보고 계산",example:"오후 3시는 15시",
+  guide:"하루는 24시간이라 오후 시각은 12를 더해 나타내기도 해요. 오후 3시는 15시, 오후 9시는 21시예요. 시계를 읽고 몇 분 뒤까지 계산하는 문제도 함께 풀어봐요.",
+  gen:function(){
+    var kind=ri(1,3);
+    if(kind===1){var h=ri(1,11);var pm=Math.random()<0.5;
+      var ans=pm?(h+12)+"시":h+"시";
+      var wrongs=shuffle([(h+12)+"시",h+"시",(h+11)+"시",(h+13)+"시","0시"]).filter(function(x){return x!==ans;}).slice(0,3);
+      return{label:"24시간으로 나타내기",text:(pm?"오후 ":"오전 ")+h+"시를 24시간으로 나타내면?",sub:"",correct:ans,wrong:wrongs,hint:"오후는 12를 더하고, 오전은 그대로예요.",explain:(pm?"오후 ":"오전 ")+h+"시는 24시간으로 "+ans+"예요."};}
+    if(kind===2){var h2=ri(1,12),m2=pick([0,10,20,30,40,50]),d=pick([20,30,40,50]);var r=addMin(h2,m2,d);
+      return{label:"시계 보고 계산",text:"시계가 가리키는 시각에서 "+d+"분 뒤는?",sub:"먼저 시계를 읽어보세요.",extra:clockSVG(h2,m2),correct:tstr(r[0],r[1]),wrong:wrongTimes(r[0],r[1],5),hint:"시계는 "+tstr(h2,m2)+"이에요. 거기에 "+d+"분을 더해보세요.",explain:"시계는 "+tstr(h2,m2)+", "+d+"분 뒤는 "+tstr(r[0],r[1])+"이에요."};}
+    var y=pick([2024,2028,2032]);var leap=(y%4===0);
+    return{label:"윤년",text:y+"년 2월은 며칠까지 있나요?",sub:"4년에 한 번 오는 윤년을 생각해 보세요.",correct:"29일",wrong:["28일","30일","31일"],hint:y+"은(는) 4로 나누어떨어지는 윤년이에요.",explain:y+"년은 윤년이라 2월이 29일까지 있어요."};
+  }}
+];
+
+var GROUPS=["시계 읽기 기초", "시계 읽기 심화", "시간 계산", "달력과 요일"];
+var DEFAULT_SEC=30;
+
+"use strict";
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function fmt(n){return n.toLocaleString("ko-KR");}
+function $(id){return document.getElementById(id);}
+var state={level:null,score:0,streak:0,correct:0,total:0,timeLimit:DEFAULT_SEC,deadline:0,timerId:null,locked:false,current:null,lastText:"",sound:true};
+function renderLevels(){
+  var host=$("levels"),guide=$("guideGrid"),h="",g="";
+  GROUPS.forEach(function(gr){
+    var lv=LEVELS.filter(function(l){return l.group===gr;});
+    if(!lv.length)return;
+    h+='<div class="grade"><div class="grade-head"><h2>'+gr+'</h2></div><div class="sem-grid">';
+    lv.forEach(function(l){
+      h+='<button type="button" class="sem-card" data-level="'+l.id+'" style="--c:'+l.color+'"><span class="sem-top"><span class="sem-badge">'+l.badge+'</span><span class="sem-go">시작하기 →</span></span><span class="sem-topics">'+l.topics+'</span><span class="sem-ex">예시 문제 <b>'+l.example+'</b></span></button>';
+      g+='<div class="guide-card" style="--c:'+l.color+'"><h3><span class="tag">'+l.badge+'</span>'+l.topics+'</h3><p>'+l.guide+'</p></div>';
+    });
+    h+='</div></div>';
+  });
+  host.innerHTML=h;guide.innerHTML=g;
+  Array.prototype.forEach.call(host.querySelectorAll(".sem-card"),function(b){b.addEventListener("click",function(){startLevel(b.getAttribute("data-level"));});});
+}
+var audioCtx=null;
+function beep(f,d,type){if(!state.sound)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+function soundGood(){beep(880,.14);setTimeout(function(){beep(1318,.2);},110);}
+function soundBad(){beep(220,.25,"triangle");}
+function soundWin(){[784,988,1175,1568].forEach(function(f,i){setTimeout(function(){beep(f,.28);},i*140);});}
+function startLevel(id){
+  state.level=LEVELS.filter(function(l){return l.id===id;})[0];
+  state.score=0;state.streak=0;state.correct=0;state.total=0;state.lastText="";
+  $("home").style.display="none";$("game").classList.add("on");
+  $("levelTitle").innerHTML=state.level.badge+" 단계<small>"+state.level.topics+"</small>";
+  $("qLabel").style.background=state.level.color;
+  window.scrollTo(0,0);updateStats();nextProblem();
+}
+function goHome(){stopTimer();$("overlay").classList.remove("on");$("game").classList.remove("on");$("home").style.display="";window.scrollTo(0,0);}
+function updateStats(){
+  $("scoreV").textContent=fmt(state.score);$("streakV").textContent=state.streak;$("correctV").textContent=state.correct;
+  var d="";for(var i=0;i<10;i++)d+='<i class="'+(i<state.streak?"fill":"")+'"></i>';
+  $("streakDots").innerHTML=d;
+}
+function makeQuestion(){
+  var l=state.level;
+  if(l.gen)return l.gen();
+  // bank/items pool
+  var pool=[];
+  (l.bank||[]).forEach(function(p,i){
+    pool.push({label:l.bankLabel||"퀴즈",text:"「"+p[0]+"」에 대한 설명으로 맞는 것은?",sub:"",correct:p[1],
+      wrong:shuffle(l.bank.filter(function(_,j){return j!==i;})).slice(0,3).map(function(x){return x[1];}),
+      hint:"시대·분야 힌트: "+(p[2]||""),explain:p[0]+" — "+p[1]});
+    pool.push({label:l.bankLabel||"퀴즈",text:p[1]+"에 해당하는 것은?",sub:"",correct:p[0],
+      wrong:shuffle(l.bank.filter(function(_,j){return j!==i;})).slice(0,3).map(function(x){return x[0];}),
+      hint:"시대·분야 힌트: "+(p[2]||""),explain:p[0]+" — "+p[1]});
+  });
+  (l.items||[]).forEach(function(it){
+    pool.push({label:it[0],text:it[1],sub:it[2]||"",correct:it[3],wrong:it[4],hint:it[5]||"",explain:it[6]||it[5]||""});
+  });
+  return pick(pool);
+}
+function nextProblem(){
+  var q,tries=0;
+  do{q=makeQuestion();tries++;}while(q.text===state.lastText&&tries<10);
+  state.lastText=q.text;state.current=q;state.locked=false;
+  $("qLabel").textContent=q.label;
+  var qt=$("qText");qt.textContent=q.text;qt.className="q-text"+(q.text.length>30?" long":"");
+  $("qSub").textContent=q.sub||"";
+  $("qExtra").innerHTML=q.extra||"";
+  $("fbMsg").textContent="";$("fbMsg").className="msg";$("fbDetail").innerHTML="";$("fbAction").innerHTML="";
+  $("hintText").textContent="";$("hintBtn").style.display=q.hint?"":"none";
+  var opts=shuffle([q.correct].concat(q.wrong));
+  var long=opts.some(function(o){return String(o).length>16;});
+  var box=$("choices");box.className="choices"+(long?" long":"");
+  box.innerHTML=opts.map(function(o,i){return '<button type="button" class="choice" data-v="'+String(o).replace(/"/g,"&quot;")+'"><span class="no">'+(i+1)+'</span><span>'+o+'</span></button>';}).join("");
+  Array.prototype.forEach.call(box.querySelectorAll(".choice"),function(b){b.addEventListener("click",function(){answer(b);});});
+  startTimer();
+}
+function startTimer(){
+  stopTimer();var bar=$("timerBar"),fill=$("timerFill"),sec=$("timerSec");
+  if(state.timeLimit===0){bar.classList.add("off");bar.classList.remove("low");fill.style.width="100%";sec.textContent="시간제한 없음";sec.classList.remove("low");return;}
+  bar.classList.remove("off","low");sec.classList.remove("low");
+  state.deadline=Date.now()+state.timeLimit*1000;tick();state.timerId=setInterval(tick,100);
+  function tick(){var r=Math.max(0,state.deadline-Date.now()),s=Math.ceil(r/1000);
+    fill.style.width=(r/(state.timeLimit*1000)*100)+"%";sec.textContent=s+"초";
+    if(s<=10){bar.classList.add("low");sec.classList.add("low");}
+    if(r<=0){stopTimer();onTimeout();}}
+}
+function stopTimer(){if(state.timerId){clearInterval(state.timerId);state.timerId=null;}}
+function remainSec(){return state.timeLimit===0?0:Math.max(0,Math.ceil((state.deadline-Date.now())/1000));}
+function answer(btn){
+  if(state.locked)return;state.locked=true;stopTimer();state.total++;
+  var ok=btn.getAttribute("data-v")===String(state.current.correct);
+  Array.prototype.forEach.call($("choices").querySelectorAll(".choice"),function(b){
+    b.disabled=true;
+    if(b.getAttribute("data-v")===String(state.current.correct))b.classList.add("right");
+    else if(b===btn)b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  if(ok)onCorrect();else onWrong(false);
+}
+function onCorrect(){
+  state.correct++;state.streak++;
+  var gained=100+remainSec()+(state.streak-1)*10,extra="";
+  if(state.streak%3===0&&state.streak<10){gained+=50;extra=" 3연속 보너스 +50점!";}
+  state.score+=gained;updateStats();soundGood();
+  var c=$("qCard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");
+  $("fbMsg").textContent=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"])+" +"+gained+"점";
+  $("fbMsg").className="msg good";
+  $("fbDetail").innerHTML=(state.current.explain?state.current.explain+"<br />":"")+(state.streak>=10?"10문제 연속 성공!":"연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
+  $("hintBtn").style.display="none";$("hintText").textContent="";
+  if(state.streak>=10)setTimeout(celebrate,900);else setTimeout(nextProblem,1500);
+}
+function onWrong(timeout){
+  state.streak=0;updateStats();soundBad();
+  var c=$("qCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");
+  $("fbMsg").textContent=timeout?"시간이 다 됐어요":"아쉬워요";$("fbMsg").className="msg bad";
+  $("fbDetail").innerHTML="정답은 <b>"+state.current.correct+"</b>이에요."+(state.current.explain?"<br />"+state.current.explain:"")+"<br />연속 기록은 처음부터 다시 시작해요.";
+  $("hintBtn").style.display="none";$("hintText").textContent="";
+  $("fbAction").innerHTML='<button type="button" class="next-btn" id="nextBtn">다음 문제 →</button>';
+  $("nextBtn").addEventListener("click",nextProblem);$("nextBtn").focus();
+}
+function onTimeout(){
+  if(state.locked)return;state.locked=true;state.total++;
+  Array.prototype.forEach.call($("choices").querySelectorAll(".choice"),function(b){
+    b.disabled=true;
+    if(b.getAttribute("data-v")===String(state.current.correct))b.classList.add("right");else b.classList.add("dim");
+  });
+  onWrong(true);
+}
+function celebrate(){
+  soundWin();
+  $("celebText").innerHTML=state.level.badge+" 단계에서 10문제를 연속으로 맞혔어요.<br />지금 점수는 <b>"+fmt(state.score)+"점</b>, 맞힌 문제는 모두 "+state.correct+"문제예요.";
+  $("overlay").classList.add("on");
+  var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
+  for(var i=0;i<60;i++){var c=document.createElement("div");c.className="confetti";c.style.left=(Math.random()*100)+"vw";c.style.background=pick(colors);c.style.animation="fall "+(2.2+Math.random()*1.8)+"s ease-in "+(Math.random()*0.7)+"s forwards";document.body.appendChild(c);(function(el){setTimeout(function(){el.remove();},5200);})(c);}
+}
+$("backBtn").addEventListener("click",goHome);
+$("changeBtn").addEventListener("click",goHome);
+$("againBtn").addEventListener("click",function(){$("overlay").classList.remove("on");state.streak=0;updateStats();nextProblem();});
+$("hintBtn").addEventListener("click",function(){if(state.current)$("hintText").textContent=state.current.hint||"";});
+$("soundBtn").addEventListener("click",function(){state.sound=!state.sound;this.textContent=state.sound?"🔊":"🔇";});
+Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),function(b){
+  b.addEventListener("click",function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),function(x){x.classList.remove("sel");});
+    b.classList.add("sel");state.timeLimit=parseInt(b.getAttribute("data-sec"),10);
+    if(state.level&&!state.locked)startTimer();
+  });
+});
+renderLevels();
+
+</script>
+</body>
+</html>
