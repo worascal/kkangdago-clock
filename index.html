@@ -279,7 +279,7 @@
     <div class="game-top">
       <button class="back-btn" id="backBtn" type="button">← 단계 바꾸기</button>
       <div class="level-title" id="levelTitle"></div>
-      <div class="timer-seg" role="group" aria-label="시간제한 선택"><button type="button" data-sec="15">15초</button><button type="button" data-sec="30" class="sel">30초</button><button type="button" data-sec="45">45초</button><button type="button" data-sec="0">끄기</button></div>
+      <div class="timer-seg" role="group" aria-label="시간제한 선택"><button type="button" data-sec="15" class="sel">15초</button><button type="button" data-sec="30">30초</button><button type="button" data-sec="45">45초</button><button type="button" data-sec="0">끄기</button></div>
       <button class="sound-btn" id="soundBtn" type="button" aria-label="소리 켜기 끄기">🔊</button>
     </div>
     <div class="stats">
@@ -411,7 +411,7 @@ var LEVELS=[
 ];
 
 var GROUPS=["시계 읽기 기초", "시계 읽기 심화", "시간 계산", "달력과 요일"];
-var DEFAULT_SEC=30;
+var DEFAULT_SEC=15;
 
 "use strict";
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
@@ -514,11 +514,11 @@ function answer(btn){
 }
 function onCorrect(){
   state.correct++;state.streak++;
-  var gained=100+remainSec()+(state.streak-1)*10,extra="";
+  var ratio=state.timeLimit===0?0:Math.max(0,Math.min(1,(state.deadline-Date.now())/(state.timeLimit*1000))),speedBonus=Math.round(900*ratio*ratio),streakBonus=(state.streak-1)*10,gained=100+speedBonus+streakBonus,extra="";
   if(state.streak%3===0&&state.streak<10){gained+=50;extra=" 3연속 보너스 +50점!";}
   state.score+=gained;updateStats();soundGood();
   var c=$("qCard");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");
-  $("fbMsg").textContent=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"])+" +"+gained+"점";
+  $("fbMsg").textContent=pick(["정답이에요!","맞혔어요!","완벽해요!","그렇죠!","멋져요!"])+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+(streakBonus?" + 연속 "+streakBonus:"")+")";
   $("fbMsg").className="msg good";
   $("fbDetail").innerHTML=(state.current.explain?state.current.explain+"<br />":"")+(state.streak>=10?"10문제 연속 성공!":"연속 <b>"+state.streak+"문제</b>째 맞히는 중이에요."+extra);
   $("hintBtn").style.display="none";$("hintText").textContent="";
