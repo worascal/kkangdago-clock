@@ -770,7 +770,7 @@ function soundWin(){[784,988,1175,1568].forEach(function(f,i){setTimeout(functio
 function startLevel(id,unitName){
   state.unitName=unitName||"";
   state.level=LEVELS.filter(function(l){return l.id===id;})[0];
-  state.score=0;state.streak=0;state.correct=0;state.total=0;state.lastText="";
+  state.score=0;state.streak=0;state.correct=0;state.total=0;
   $("home").style.display="none";$("game").classList.add("on");
   $("levelTitle").innerHTML=state.level.badge+" 단계<small>"+(state.unitName||state.level.topics)+"</small>";
   
@@ -807,10 +807,11 @@ function kkMakeQuestionRaw(){
   });
   return pick(pool);
 }
+function kkQKey(q){return q.label+"|"+q.text+"|"+(q.sub||"")+"|"+q.correct+"|"+(q.extra||"");}
 function nextProblem(){
   var q,tries=0;
-  do{q=makeQuestion();tries++;}while(q.text===state.lastText&&tries<10);
-  state.lastText=q.text;state.current=q;state.locked=false;
+  do{q=makeQuestion();tries++;}while(kkQKey(q)===state.lastText&&tries<50);
+  state.lastText=kkQKey(q);state.current=q;state.locked=false;
   $("qLabel").textContent=q.label;
   var qt=$("qText");qt.textContent=q.text;qt.className="q-text"+(q.text.length>95?" xxlong":q.text.length>55?" xlong":q.text.length>26?" long":"");
   $("qSub").textContent=q.sub||"";
